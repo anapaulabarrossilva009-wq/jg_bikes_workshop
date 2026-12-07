@@ -1,0 +1,36 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel | JG Bike Workshop</title>
+<style>
+:root{--blue:#087cff;--bg:#05080e;--panel:#0d1928;--muted:#aab8ca}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f8ff;font:16px/1.5 Arial,sans-serif}.wrap{width:min(850px,92%);margin:35px auto}h1{color:#54baff}form,.box,.item{background:var(--panel);border:1px solid #1b426b;border-radius:13px;padding:20px;margin:15px 0}input,textarea{width:100%;padding:12px;margin:6px 0 13px;border-radius:7px;border:1px solid #34506d;background:#07111e;color:white}button{padding:11px 16px;background:var(--blue);border:0;border-radius:8px;color:white;font-weight:bold;margin:5px 5px 5px 0}button.danger{background:#a72c3a}.muted{color:var(--muted)}.hidden{display:none}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.item img{max-width:80px;max-height:80px;object-fit:cover}.notice{padding:12px;background:#122b45;border-radius:8px}
+</style></head><body><main class="wrap"><a href="index.html" class="muted">← Voltar ao site</a><h1>Painel da JG Bike Workshop</h1><p class="muted">Área administrativa para José Guilherme gerenciar o catálogo de peças.</p>
+<div id="setup" class="notice hidden">Antes de usar: configure a URL e a chave pública em <b>config.js</b>, crie o projeto Supabase e execute o arquivo <b>supabase.sql</b>. Veja o LEIA-ME.</div>
+<section id="auth" class="box"><h2>Entrar</h2><form id="login"><label>E-mail</label><input id="email" type="email" required><label>Senha</label><input id="password" type="password" required><button>Entrar</button></form><p class="muted">A conta de administrador deve ser criada no painel Authentication do Supabase e autorizada na tabela admin_users. Não há cadastro público nesta página.</p><p id="authmsg"></p></section>
+<section id="app" class="hidden"><div class="row"><h2>Gerenciar peças</h2><button id="logout" class="danger">Sair</button></div>
+<form id="productForm"><h3 id="formTitle">Adicionar peça</h3><input id="pid" type="hidden"><label>Nome da peça</label><input id="name" required maxlength="100"><label>Descrição</label><textarea id="description" rows="2"></textarea><label>Preço (R$)</label><input id="price" type="number" min="0" step="0.01"><label>Quantidade em estoque</label><input id="stock" type="number" min="0" step="1" value="1" required><label>Foto da peça</label><input id="photo" type="file" accept="image/*"><button type="submit">Salvar peça</button><button type="button" id="cancel" class="danger">Limpar</button><p class="muted">Use fotos próprias dos produtos. O arquivo será enviado ao armazenamento do projeto.</p></form>
+<h2>Peças cadastradas</h2><div id="items"></div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);let sb,user;
+const configured=window.JG_SUPABASE_URL&&!window.JG_SUPABASE_URL.includes('COLOQUE')&&window.JG_SUPABASE_ANON_KEY&&!window.JG_SUPABASE_ANON_KEY.includes('COLOQUE');
+if(!configured){$('setup').classList.remove('hidden');$('authmsg').textContent='Configure primeiro o Supabase em config.js.';}
+else{sb=window.supabase.createClient(window.JG_SUPABASE_URL,window.JG_SUPABASE_ANON_KEY);sb.auth.getSession().then(({data})=>{if(data.session)start(data.session.user)});}
+$('login').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return;const {data,error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){$('authmsg').textContent='Não foi possível entrar. Confira os dados e se a conta foi autorizada.';return;}start(data.user);});
+function start(u){user=u;$('auth').classList.add('hidden');$('app').classList.remove('hidden');load();}
+$('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('cancel').onclick=reset;
+function reset(){$('productForm').reset();$('pid').value='';$('stock').value=1;$('formTitle').textContent='Adicionar peça';}
+$('productForm').onsubmit=async e=>{e.preventDefault();const id=$('pid').value;let image_url=null;const file=$('photo').files[0];
+ try{
+  if(file){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path=`${user.id}/${Date.now()}-${safe}`;const up=await sb.storage.from('product-photos').upload(path,file,{upsert:false});if(up.error)throw up.error;image_url=sb.storage.from('product-photos').getPublicUrl(path).data.publicUrl;}
+  const record={name:$('name').value.trim(),description:$('description').value.trim(),price:$('price').value===''?null:Number($('price').value),stock:Number($('stock').value)};
+  if(image_url)record.image_url=image_url;
+  const result=id?await sb.from('products').update(record).eq('id',id):await sb.from('products').insert(record);
+  if(result.error)throw result.error;reset();load();alert('Peça salva!');
+ }catch(err){alert('Erro ao salvar. Confira a configuração do Supabase e as permissões de administrador.');}
+};
+async function load(){const {data,error}=await sb.from('products').select('*').order('created_at',{ascending:false});if(error){$('items').textContent='Erro ao carregar peças. Verifique se o SQL foi executado e se seu usuário é administrador.';return;}
+ $('items').innerHTML=data.map(p=>`<div class="item row"><div>${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:''}<b>${esc(p.name)}</b><div class="muted">${p.price==null?'Preço a consultar':Number(p.price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})} · Estoque: ${p.stock}</div></div><div><button onclick="edit('${p.id}')">Editar</button><button class="danger" onclick="removeProduct('${p.id}')">Excluir</button></div></div>`).join('')||'<p class="muted">Nenhuma peça cadastrada.</p>';
+}
+window.edit=async id=>{const {data}=await sb.from('products').select('*').eq('id',id).single();if(!data)return;$('pid').value=data.id;$('name').value=data.name;$('description').value=data.description||'';$('price').value=data.price??'';$('stock').value=data.stock;$('formTitle').textContent='Editar peça';window.scrollTo({top:0,behavior:'smooth'});};
+window.removeProduct=async id=>{if(!confirm('Excluir esta peça do catálogo?'))return;const {error}=await sb.from('products').delete().eq('id',id);if(error)alert('Não foi possível excluir.');else load();};
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script></body></html>

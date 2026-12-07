@@ -1,0 +1,30 @@
+JG BIKE WORKSHOP — SITE + CATÁLOGO ADMINISTRÁVEL
+
+O pacote contém:
+- index.html: site público com serviços, vídeo original, logo, WhatsApp e Instagram.
+- admin.html: painel de login para cadastrar, editar e excluir peças.
+- config.js: local para configurar URL e chave anon/public do Supabase.
+- supabase.sql: tabelas e regras de segurança (RLS), além do bucket de fotos.
+- assets/logo.jpeg e assets/oficina.mp4: arquivos originais enviados.
+
+IMPORTANTE — O PAINEL PRECISA DE CONFIGURAÇÃO
+O painel não fica funcional só ao enviar para o GitHub. É necessário criar um projeto Supabase gratuito e configurar o banco.
+
+Passos:
+1. Crie um projeto em https://supabase.com/.
+2. No projeto, abra SQL Editor, cole todo o conteúdo de supabase.sql e execute.
+3. Em Project Settings > API, copie Project URL e anon/public key.
+4. Edite config.js e substitua os dois textos COLOQUE... pelos valores do projeto.
+5. Em Authentication > Users, crie o usuário do José Guilherme com e-mail e senha. Desative cadastro público se estiver habilitado.
+6. Copie o UUID desse usuário na lista de Users.
+7. No SQL Editor, execute: insert into public.admin_users (user_id) values ('COLE-O-UUID-AQUI');
+8. Envie TODOS os arquivos e a pasta assets para o repositório GitHub, mantendo a estrutura.
+9. Publique pelo GitHub Pages. O site público abre em / e o painel em /admin.html.
+
+Segurança:
+- Nunca coloque a senha do administrador nem a chave service_role no config.js.
+- Somente o UUID autorizado em admin_users pode alterar produtos e enviar fotos.
+- A chave anon/public é feita para uso no navegador; as políticas RLS protegem os dados.
+- O painel não possui cadastro aberto.
+
+Antes de cadastrar, configure Supabase. O catálogo mostra mensagem informando que ainda está pendente.
