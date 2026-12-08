@@ -22,3 +22,6 @@ O painel /admin.html depende de configurar Supabase em config.js e executar supa
 JG Bike Workshop — José Guilherme
 WhatsApp: (81) 99605-9169
 Instagram: @jb_bikes__
+
+
+VERSÃO SEM MÍDIA: esta versão não usa logotipo, foto nem vídeo. O site funciona sem a pasta assets.
