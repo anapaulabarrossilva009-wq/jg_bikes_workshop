@@ -1,30 +1,24 @@
-JG BIKE WORKSHOP — SITE + CATÁLOGO ADMINISTRÁVEL
+JG BIKE WORKSHOP — PACOTE CORRIGIDO
 
-O pacote contém:
-- index.html: site público com serviços, vídeo original, logo, WhatsApp e Instagram.
-- admin.html: painel de login para cadastrar, editar e excluir peças.
-- config.js: local para configurar URL e chave anon/public do Supabase.
-- supabase.sql: tabelas e regras de segurança (RLS), além do bucket de fotos.
-- assets/logo.jpeg e assets/oficina.mp4: arquivos originais enviados.
-
-IMPORTANTE — O PAINEL PRECISA DE CONFIGURAÇÃO
-O painel não fica funcional só ao enviar para o GitHub. É necessário criar um projeto Supabase gratuito e configurar o banco.
+Envie estes arquivos para a RAIZ do repositório GitHub (todos no mesmo nível):
+index.html
+admin.html
+config.js
+supabase.sql
+logo.jpeg (logo original)
+oficina.mp4 (vídeo original)
 
 Passos:
-1. Crie um projeto em https://supabase.com/.
-2. No projeto, abra SQL Editor, cole todo o conteúdo de supabase.sql e execute.
-3. Em Project Settings > API, copie Project URL e anon/public key.
-4. Edite config.js e substitua os dois textos COLOQUE... pelos valores do projeto.
-5. Em Authentication > Users, crie o usuário do José Guilherme com e-mail e senha. Desative cadastro público se estiver habilitado.
-6. Copie o UUID desse usuário na lista de Users.
-7. No SQL Editor, execute: insert into public.admin_users (user_id) values ('COLE-O-UUID-AQUI');
-8. Envie TODOS os arquivos e a pasta assets para o repositório GitHub, mantendo a estrutura.
-9. Publique pelo GitHub Pages. O site público abre em / e o painel em /admin.html.
+1. Extraia este ZIP.
+2. No repositório GitHub, use Add file > Upload files.
+3. Selecione os seis arquivos acima juntos e faça Commit changes.
+4. Não coloque logo.jpeg ou oficina.mp4 dentro de outra pasta. Eles devem ficar ao lado de index.html.
+5. Aguarde o GitHub Pages atualizar e recarregue a página (Ctrl+F5 no computador).
 
-Segurança:
-- Nunca coloque a senha do administrador nem a chave service_role no config.js.
-- Somente o UUID autorizado em admin_users pode alterar produtos e enviar fotos.
-- A chave anon/public é feita para uso no navegador; as políticas RLS protegem os dados.
-- O painel não possui cadastro aberto.
+A pasta assets também contém cópias dos arquivos, mas esta versão usa os arquivos da raiz para evitar erro de caminho.
 
-Antes de cadastrar, configure Supabase. O catálogo mostra mensagem informando que ainda está pendente.
+O painel /admin.html depende de configurar Supabase em config.js e executar supabase.sql. Use apenas a chave anon/public; nunca exponha a service_role ou senha no site.
+
+JG Bike Workshop — José Guilherme
+WhatsApp: (81) 99605-9169
+Instagram: @jb_bikes__
